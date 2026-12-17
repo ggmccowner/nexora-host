@@ -1,0 +1,194 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXORA HOST | Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090914;color:white;
+ font-family:Arial,sans-serif;
+ background-size:cover;background-position:center;
+ background-attachment:fixed;
+}
+body:before{
+ content:"";position:fixed;inset:0;
+ background:rgba(7,7,19,var(--darkness,.72));
+ z-index:-1;
+}
+header{
+ padding:18px 24px;background:#111122dd;
+ border-bottom:1px solid #292642;
+ display:flex;align-items:center;gap:14px;
+}
+#serverLogo{
+ width:48px;height:48px;object-fit:contain;
+ border-radius:10px;display:none;
+}
+.logo{font-size:22px;font-weight:bold;color:#a78bfa;letter-spacing:2px}
+.layout{display:flex;min-height:90vh}
+nav{width:220px;background:#101020dd;padding:22px 14px}
+nav a{display:block;color:#aaa8bd;text-decoration:none;padding:14px;border-radius:8px;margin-bottom:7px}
+nav a.active,nav a:hover{background:#282044;color:white}
+main{padding:28px;width:100%;max-width:1100px}
+.subtitle{color:#aaa8bd;line-height:1.6}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px;margin:25px 0}
+.card,.panel,.server{
+ background:#151526eF;border:1px solid #292642;
+ border-radius:12px;padding:22px;
+}
+.card small{color:#aaa8bd}
+.card h2{color:#a78bfa;margin-bottom:0}
+.panel{margin-top:22px}
+button{
+ border:0;padding:11px 16px;border-radius:7px;
+ color:white;background:#7046c9;margin:6px 4px 6px 0;
+ cursor:pointer
+}
+button:hover{background:#8b5cf6}
+input[type=file]{display:block;margin:12px 0;max-width:100%}
+input[type=range]{width:100%}
+.preview{width:100%;max-height:170px;object-fit:contain;margin-top:10px;display:none;border-radius:8px}
+.status{color:#facc15}
+@media(max-width:650px){
+ .layout{display:block}
+ nav{width:100%;display:flex;overflow:auto;padding:10px}
+ nav a{white-space:nowrap}
+ main{padding:18px}
+}
+</style>
+</head>
+<body>
+<header>
+<img id="serverLogo" alt="Server logo">
+<div class="logo">NEXORA HOST</div>
+</header>
+
+<div class="layout">
+<nav>
+<a class="active" href="dashboard.html">Dashboard</a>
+<a href="#servers">My Servers</a>
+<a href="#subusers">Subusers</a>
+<a href="#customize">Customize</a>
+</nav>
+
+<main>
+<h1>Dashboard</h1>
+<p class="subtitle">Welcome to your private Minecraft hosting panel.</p>
+
+<div class="cards">
+<div class="card"><small>Total Servers</small><h2>0</h2></div>
+<div class="card"><small>Running Servers</small><h2>0</h2></div>
+<div class="card"><small>Subusers</small><h2>0</h2></div>
+</div>
+
+<section id="servers">
+<h2>My Servers</h2>
+<div class="server">
+<h3>No servers added yet</h3>
+<p class="subtitle">Your Minecraft servers will appear here.</p>
+<p class="status">● Not connected</p>
+</div>
+</section>
+
+<section class="panel" id="subusers">
+<h2>Subusers</h2>
+<p class="subtitle">Only you can manage subuser accounts and permissions.</p>
+</section>
+
+<section class="panel" id="customize">
+<h2>Dashboard Customization</h2>
+
+<h3>Upload Dashboard Wallpaper</h3>
+<input type="file" id="wallpaperInput" accept="image/*">
+<img id="wallpaperPreview" class="preview" alt="Wallpaper preview">
+<label>Wallpaper darkness</label>
+<input type="range" id="darkness" min="20" max="90" value="72">
+
+<hr style="border-color:#292642;margin:25px 0">
+
+<h3>Upload Minecraft Server Logo</h3>
+<input type="file" id="logoInput" accept="image/*">
+<img id="logoPreview" class="preview" alt="Server logo preview">
+
+<button onclick="saveSettings()">Save Customization</button>
+<button onclick="resetSettings()">Reset to Default</button>
+<p class="subtitle" id="message"></p>
+</section>
+</main>
+</div>
+
+<script>
+let wallpaperData="";
+let logoData="";
+
+function readImage(file,callback){
+ if(!file || !file.type.startsWith("image/"))return;
+ const reader=new FileReader();
+ reader.onload=()=>callback(reader.result);
+ reader.readAsDataURL(file);
+}
+
+function showWallpaper(data){
+ wallpaperData=data;
+ document.body.style.backgroundImage=data?`url("${data}")`:"none";
+ document.getElementById("wallpaperPreview").src=data;
+ document.getElementById("wallpaperPreview").style.display=data?"block":"none";
+}
+
+function showLogo(data){
+ logoData=data;
+ const logo=document.getElementById("serverLogo");
+ const preview=document.getElementById("logoPreview");
+ logo.src=data||"";
+ logo.style.display=data?"block":"none";
+ preview.src=data||"";
+ preview.style.display=data?"block":"none";
+}
+
+document.getElementById("wallpaperInput").onchange=e=>{
+ readImage(e.target.files[0],showWallpaper);
+};
+document.getElementById("logoInput").onchange=e=>{
+ readImage(e.target.files[0],showLogo);
+};
+document.getElementById("darkness").oninput=e=>{
+ document.body.style.setProperty("--darkness",e.target.value/100);
+};
+
+function saveSettings(){
+ try{
+ localStorage.setItem("nexora_wallpaper",wallpaperData);
+ localStorage.setItem("nexora_logo",logoData);
+ localStorage.setItem("nexora_darkness",document.getElementById("darkness").value);
+ document.getElementById("message").textContent="Customization saved on this browser!";
+ }catch(e){
+ document.getElementById("message").textContent="Image too large. Try a smaller image.";
+ }
+}
+
+function resetSettings(){
+ wallpaperData="";
+ logoData="";
+ showWallpaper("");
+ showLogo("");
+ document.getElementById("darkness").value=72;
+ document.body.style.setProperty("--darkness",".72");
+ localStorage.removeItem("nexora_wallpaper");
+ localStorage.removeItem("nexora_logo");
+ localStorage.removeItem("nexora_darkness");
+ document.getElementById("message").textContent="Customization reset.";
+}
+
+try{
+ showWallpaper(localStorage.getItem("nexora_wallpaper")||"");
+ showLogo(localStorage.getItem("nexora_logo")||"");
+ const savedDarkness=localStorage.getItem("nexora_darkness")||"72";
+ document.getElementById("darkness").value=savedDarkness;
+ document.body.style.setProperty("--darkness",savedDarkness/100);
+}catch(e){}
+</script>
+</body>
+</html>
