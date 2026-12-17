@@ -1,0 +1,194 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEXORA HOST | Login</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #090914;
+      color: white;
+    }
+
+    .login-box {
+      width: 100%;
+      max-width: 420px;
+      padding: 35px;
+      background: #151526;
+      border: 1px solid #39305f;
+      border-radius: 18px;
+      box-shadow: 0 0 35px #8b5cf633;
+    }
+
+    .logo {
+      text-align: center;
+      color: #a78bfa;
+      font-size: 27px;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-top: 25px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #aaa8bd;
+      font-size: 14px;
+      margin-bottom: 28px;
+    }
+
+    label {
+      display: block;
+      margin: 15px 0 8px;
+      color: #d7d2ec;
+      font-size: 14px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      border-radius: 8px;
+      border: 1px solid #393451;
+      background: #090914;
+      color: white;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #a78bfa;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 25px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #8b5cf6, #06b6d4);
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #message {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 14px;
+      color: #fca5a5;
+      overflow-wrap: anywhere;
+    }
+
+    .back {
+      display: block;
+      text-align: center;
+      margin-top: 22px;
+      color: #a78bfa;
+      text-decoration: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="login-box">
+
+    <div class="logo">NEXORA HOST</div>
+
+    <h2>Welcome Back</h2>
+
+    <p class="subtitle">
+      Sign in to your private server control panel.
+    </p>
+
+    <form id="loginForm">
+
+      <label for="email">Email Address</label>
+      <input
+        type="email"
+        id="email"
+        placeholder="Enter your email"
+        autocomplete="username"
+        required
+      >
+
+      <label for="password">Password</label>
+      <input
+        type="password"
+        id="password"
+        placeholder="Enter your password"
+        autocomplete="current-password"
+        required
+      >
+
+      <button type="submit" id="loginButton">
+        SIGN IN
+      </button>
+
+    </form>
+
+    <div id="message" role="status"></div>
+
+    <a class="back" href="index.html">
+      ← Back to Home
+    </a>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+
+  <script>
+    const form = document.getElementById("loginForm");
+    const message = document.getElementById("message");
+    const button = document.getElementById("loginButton");
+
+    form.addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      message.textContent = "";
+      button.disabled = true;
+      button.textContent = "SIGNING IN...";
+
+      try {
+        const { data, error } =
+          await window.supabaseClient.auth.signInWithPassword({
+            email: document.getElementById("email").value.trim(),
+            password: document.getElementById("password").value
+          });
+
+        if (error) throw error;
+
+        message.style.color = "#86efac";
+        message.textContent = "Login successful!";
+
+        window.location.href = "dashboard.html";
+
+      } catch (error) {
+        message.style.color = "#fca5a5";
+        message.textContent = error.message;
+        button.disabled = false;
+        button.textContent = "SIGN IN";
+      }
+    });
+  </script>
+
+</body>
+  </html>
+  
